@@ -2,77 +2,59 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CookieRequest;
 use App\Mail\CookieCreated;
 use App\Models\Cookie;
-use Illuminate\Http\Request;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
 
 class CookieController extends Controller
 {
-    // Show all cookies
-    public function index()
+    public function index(): View
     {
-        $cookies = Cookie::all();
+        $cookies = Cookie::latest('production_date')
+            ->latest('id')
+            ->paginate(15);
+
         return view('cookies.index', compact('cookies'));
     }
 
-    // Show form to create a new cookie
-    public function create()
+    public function create(): View
     {
         return view('cookies.create');
     }
 
-    // Store a new cookie
-    public function store(Request $request)
+    public function store(CookieRequest $request): RedirectResponse
     {
-        $request->validate([
-            'name' => 'required',
-            'quantity' => 'required|integer',
-            'production_date' => 'required|date',
-        ]);
+        $cookie = Cookie::create($request->validated());
 
-        $cookie = Cookie::create($request->all());
-
-        Mail::to(
-            config('app.admin_email')
-        )->send(new CookieCreated($cookie));
+        Mail::to(config('app.admin_email'))->send(new CookieCreated($cookie));
 
         return redirect()->route('cookies.index')->with('success', 'Cookie created successfully.');
     }
 
-    // Show a single cookie
-    public function show($id)
+    public function show(Cookie $cookie): View
     {
-        $cookie = Cookie::findOrFail($id);
         return view('cookies.show', compact('cookie'));
     }
 
-    // Show form to edit a cookie
-    public function edit($id)
+    public function edit(Cookie $cookie): View
     {
-        $cookie = Cookie::findOrFail($id);
         return view('cookies.edit', compact('cookie'));
     }
 
-    // Update a cookie
-    public function update(Request $request, $id)
+    public function update(CookieRequest $request, Cookie $cookie): RedirectResponse
     {
-        $request->validate([
-            'name' => 'required',
-            'quantity' => 'required|integer',
-            'production_date' => 'required|date',
-        ]);
+        $cookie->update($request->validated());
 
-        $cookie = Cookie::findOrFail($id);
-        $cookie->update($request->all());
         return redirect()->route('cookies.index')->with('success', 'Cookie updated successfully.');
     }
 
-    // Delete a cookie
-    public function destroy($id)
+    public function destroy(Cookie $cookie): RedirectResponse
     {
-        $cookie = Cookie::findOrFail($id);
         $cookie->delete();
+
         return redirect()->route('cookies.index')->with('success', 'Cookie deleted successfully.');
     }
 }

@@ -1,0 +1,17 @@
+# Production: code only from the image, Postfix as SMTP relay.
+# Start: make up ENV=production   (Env-Datei: .env.production)
+
+services:
+  app:
+    env_file: [.env.production]
+
+  queue:
+    env_file: [.env.production]
+
+  mail:
+    build:
+      context: .
+      dockerfile: docker/postfix/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTFIX_HOSTNAME: ${POSTFIX_HOSTNAME:?POSTFIX_HOSTNAME must be set}

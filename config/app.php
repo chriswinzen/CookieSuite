@@ -17,6 +17,9 @@ return [
 
     'admin_email' => env('ADMIN_MAIL', 'test@test.com'),
 
+    'admin_user' => env('ADMIN_USER', 'admin'),
+    'admin_password_hash' => env('ADMIN_PASSWORD_HASH'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

@@ -4,33 +4,25 @@ namespace App\Mail;
 
 use App\Models\Cookie;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class CookieCreated extends Mailable
+class CookieCreated extends Mailable implements ShouldQueue
 {
-    use SerializesModels;
+    use Queueable, SerializesModels;
 
-    public $cookie;
+    public function __construct(public Cookie $cookie) {}
 
-    /**
-     * Create a new message instance.
-     *
-     * @return void
-     */
-    public function __construct(Cookie $cookie)
+    public function envelope(): Envelope
     {
-        $this->cookie = $cookie;
+        return new Envelope(subject: 'New Cookie Created');
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
-    public function build()
+    public function content(): Content
     {
-        return $this->subject('New Cookie Created')
-                    ->view('emails.cookie_created');
+        return new Content(view: 'emails.cookie_created');
     }
 }

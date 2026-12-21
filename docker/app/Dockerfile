@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/app/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 
 ARG USER_ID=1000
 ARG GROUP_ID=1000
@@ -27,13 +28,17 @@ WORKDIR /var/www/html
 # Anwendung kopieren
 COPY --chown=app:app . .
 
-# Composer-Abhängigkeiten installieren
+USER app
+
+# Install Composer dependencies (without dev packages)
 RUN composer install \
     --no-dev \
     --no-interaction \
     --prefer-dist \
-    --optimize-autoloader
+    --optimize-autoloader \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 
 EXPOSE 9000
 
+ENTRYPOINT ["/var/www/html/docker/app/entrypoint.sh"]
 CMD ["php-fpm"]

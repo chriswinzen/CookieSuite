@@ -31,4 +31,6 @@
             @endforeach
         </tbody>
     </table>
+
+    {{ $cookies->links() }}
 @endsection

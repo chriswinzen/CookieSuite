@@ -1,0 +1,24 @@
+# Local: source mounted, debug on, mails are caught by Mailpit (http://127.0.0.1:8025).
+# Start: make up ENV=local   (Env-Datei: .env)
+
+services:
+  app:
+    env_file: [.env]
+    volumes:
+      - ./:/var/www/html
+      - ./docker/app/php.dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
+
+  queue:
+    env_file: [.env]
+    volumes:
+      - ./:/var/www/html
+
+  database:
+    ports:
+      - "127.0.0.1:${DB_FORWARD_PORT:-5432}:5432"
+
+  mail:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"

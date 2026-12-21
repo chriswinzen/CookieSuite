@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AdminBasicAuth;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Runs behind a reverse proxy (TLS termination)
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'admin.basic' => AdminBasicAuth::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
