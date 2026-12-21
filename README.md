@@ -79,6 +79,16 @@ make down                              # stop the stack
 
 Add `ENV=production` to target the production stack.
 
+## Scheduler
+
+`make schedule` runs `php artisan schedule:run` once, without a TTY, so it can be called from cron:
+
+```cron
+* * * * * /usr/bin/make -C /path/to/CookieSuite schedule ENV=production >> /var/log/cookiesuite-scheduler.log 2>&1
+```
+
+The `app` container must be running. Make sure the cron user may use Docker and can write to the log file.
+
 ## Mail in production
 
 `POSTFIX_HOSTNAME` must match the reverse DNS of the sender domain. SPF and DKIM have to be configured in DNS, otherwise mails will most likely end up in spam.
