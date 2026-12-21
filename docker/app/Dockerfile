@@ -24,6 +24,16 @@ RUN groupadd -g ${GROUP_ID} app \
 
 WORKDIR /var/www/html
 
+# Anwendung kopieren
+COPY --chown=app:app . .
+
+# Composer-Abhängigkeiten installieren
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
+
 EXPOSE 9000
 
 CMD ["php-fpm"]

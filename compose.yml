@@ -8,8 +8,8 @@ services:
     restart: unless-stopped
     working_dir: /var/www/html
 
-    volumes:
-      - ./:/var/www/html
+#    volumes:
+#      - ./:/var/www/html
 
     ports:
       - "127.0.0.1:9000:9000"
