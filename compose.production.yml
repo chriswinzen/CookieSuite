@@ -4,6 +4,9 @@
 services:
   app:
     env_file: [.env.production]
+    # php-fpm for a host-level nginx (fastcgi_pass 127.0.0.1:9000)
+    ports:
+      - "127.0.0.1:9000:9000"
 
   queue:
     env_file: [.env.production]
